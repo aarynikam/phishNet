@@ -165,8 +165,17 @@ export default function App() {
       }
 
       if (!response.ok) {
-        throw new Error("Backend returned an error. Make sure FastAPI is running on port 8000.");
-      }
+  let message = "Backend returned an error. Make sure FastAPI is running on port 8000.";
+  try {
+    const errData = await response.json();
+    if (errData?.detail) {
+      message = response.status === 413 ? `Upload rejected (413): ${errData.detail}` : errData.detail;
+    }
+  } catch {
+    // Keep fallback message if response isn't JSON
+  }
+  throw new Error(message);
+}
 
       const data = await response.json();
       setResult(data);
