@@ -1,0 +1,31 @@
+subject,body,label
+URGENT: Unusual login detected - verify your account within 24 hours,We noticed unusual activity on your account. Please verify your password immediately at http://192.168.10.25/login before suspension.,1
+Password Expired - Immediate Action Required,Your mailbox will be suspended within 24 hours unless you verify your account now at http://xn--univrsty-portal-9ta.com/reset.,1
+Final Notice: Claim your pending tax refund,You have an unclaimed refund waiting. Submit your bank details and OTP on the portal today to avoid delay.,1
+Action Required: Wire transfer approval needed today,Please process the urgent vendor wire transfer of $14500 before 3 PM today and confirm once sent.,1
+Netflix: Payment method declined - update now,We could not renew your subscription. Update your card information immediately to keep watching.,1
+Security Alert: Sign-in from unrecognized device,A sign-in attempt was blocked. Review your recent activity and reset your credentials right away.,1
+HR Policy Update: Mandatory acknowledgement due today,All employees must sign the updated compensation form by logging in through this external link.,1
+IT Helpdesk: Duo MFA token expiring in 2 hours,Your two-factor authentication device will be deactivated unless you re-enroll immediately.,1
+Invoice #8841 Past Due - Immediate Settlement,Your account is overdue. Download the attached urgent invoice and enter your email login to view.,1
+Account Locked: Confirm identity to restore access,Multiple failed attempts were detected. Confirm your PIN and password within 12 hours.,1
+India Post: Parcel delivery failed - address update needed,Your shipment could not be delivered due to incomplete address. Pay a small re-delivery fee via the link.,1
+Microsoft 365: Shared document requires sign-in,A colleague shared Q4_Payroll_Bonus.xlsx. Sign in with your work password to view the file.,1
+CEO Request: Gift cards needed for client appreciation,Are you at your desk? I need you to purchase 5 digital gift cards and send me the codes urgently.,1
+Bank Notice: UPI mandate flagged for verification,Your account access will be restricted in 6 hours unless you approve the verification request.,1
+Voicemail missed from Compliance Desk,You have one encrypted voice message. Enter your email credentials on the secure portal to listen.,1
+Project sync notes and tomorrow's lab schedule,Sharing the quick notes from today's project discussion. Please review the module outline before tomorrow's 11 AM session.,0
+MCA Project Synopsis Review Feedback,Thank you for submitting your updated synopsis. Your objectives and module breakdown look well structured.,0
+Weekly team standup agenda,Here is the agenda for Thursday's sprint planning meeting including progress updates and blockers.,0
+Library book return reminder,Your borrowed textbook is due next Friday. You can renew it from the campus library portal.,0
+Lunch order for Friday workshop,Let me know your veg or non-veg preference by tomorrow evening so we can place the catering order.,0
+Exam timetable published for semester end,The examination schedule has been uploaded to the academic notice board for student reference.,0
+Code review comments on pull request #42,Left a few minor comments on variable naming and unit test coverage. Let me know when you push updates.,0
+Monthly utility bill statement available,Your electricity bill for this month is ready to view in your regular account dashboard.,0
+Seminar invitation: Cloud architectures in practice,Join us this Wednesday at 2 PM in Auditorium B for a talk on distributed systems and observability.,0
+Travel itinerary confirmation for conference,Your flight booking reference and hotel check-in details are attached for next week's trip.,0
+GitHub: Workflow run succeeded on main,All 18 unit tests passed on branch main in repository phishnet.,0
+Department notice: Holiday schedule for next month,Please note the upcoming public holiday listed on the official college calendar.,0
+Zoom meeting recap and action items,Recording link and summary notes from today's architecture review are now available in Notion.,0
+Invoice copy for stationery order,Attached is the reference copy of the office stationery order for your accounting records.,0
+Study group invite: DBMS normalization practice,Anyone free on Saturday morning to solve ER-to-relational mapping problems together?,0
