@@ -1,9 +1,9 @@
-
-# Python virtual environment
-backend/.venv/
-venv/
+# Python / Backend
 __pycache__/
 *.py[cod]
+.venv/
+venv/
+env/
 
 # Environment variables and secrets
 .env
@@ -19,10 +19,8 @@ frontend/dist/
 *.sqlite
 *.sqlite3
 
-# IDE files
+# IDE & OS files
 .vscode/
 .idea/
-
-# Operating system files
 .DS_Store
 Thumbs.db
