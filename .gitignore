@@ -19,6 +19,10 @@ frontend/dist/
 *.sqlite
 *.sqlite3
 
+# Raw downloaded corpora & test cache
+backend/data/raw/
+.pytest_cache/
+
 # IDE & OS files
 .vscode/
 .idea/

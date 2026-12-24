@@ -17,3 +17,4 @@ DB_PATH: Path = Path(_raw_db) if Path(_raw_db).is_absolute() else (BASE_DIR / _r
 
 SESSION_TTL_HOURS: int = int(os.getenv("PHISHNET_SESSION_TTL_HOURS", "24"))
 MAX_EML_BYTES: int = int(os.getenv("PHISHNET_MAX_EML_BYTES", str(5 * 1024 * 1024)))
+MAX_TEXT_CHARS: int = int(os.getenv("PHISHNET_MAX_TEXT_CHARS", "100000"))

@@ -25,3 +25,29 @@ class PhishingClassifier:
             return 0.5
         proba = float(self.model.predict_proba([text])[0][1])
         return round(min(1.0, max(0.0, proba)), 4)
+
+    def explain_phishing_words(self, subject: str, body: str, top_n: int = 5) -> list[dict]:
+        """Return the top words/ngrams pushing the TF-IDF + LogisticRegression score toward phishing."""
+        text = f"{subject or ''}\n\n{body or ''}".strip()
+        if not text or self.model is None:
+            return []
+        try:
+            tfidf = self.model.named_steps["tfidf"]
+            clf = self.model.named_steps["clf"]
+            matrix = tfidf.transform([text])
+            feature_names = tfidf.get_feature_names_out()
+            coefs = clf.coef_[0]
+        except Exception:
+            return []
+
+        contributions = []
+        for idx, tfidf_val in zip(matrix.indices, matrix.data):
+            weight = float(tfidf_val * coefs[idx])
+            if weight > 0:
+                contributions.append((weight, str(feature_names[idx])))
+
+        contributions.sort(key=lambda item: item[0], reverse=True)
+        return [
+            {"word": word, "weight": round(weight, 4)}
+            for weight, word in contributions[:top_n]
+        ]

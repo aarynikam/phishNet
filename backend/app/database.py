@@ -40,7 +40,9 @@ def init_db() -> None:
         conn.commit()
 
 
-def save_analysis(result: dict, user_id: int | None = None) -> int:
+def save_analysis(result: dict, user_id: int) -> int:
+    if user_id is None:
+        raise ValueError("Guest scans cannot be saved.")
     init_db()
     headers = result.get("headers", {})
     analyzed_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
@@ -75,58 +77,39 @@ def save_analysis(result: dict, user_id: int | None = None) -> int:
 
 
 def list_history(limit: int = 20, user_id: int | None = None) -> list[dict]:
+    if user_id is None:
+        return []
     init_db()
     with sqlite3.connect(DB_PATH) as conn:
         conn.row_factory = sqlite3.Row
-        if user_id is not None:
-            rows = conn.execute(
-                """
-                SELECT id, user_id, analyzed_at, subject, sender_from, reply_to,
-                       overall_risk_level, combined_risk_score
-                FROM analysis_history
-                WHERE user_id = ?
-                ORDER BY id DESC
-                LIMIT ?
-                """,
-                (user_id, limit),
-            ).fetchall()
-        else:
-            rows = conn.execute(
-                """
-                SELECT id, user_id, analyzed_at, subject, sender_from, reply_to,
-                       overall_risk_level, combined_risk_score
-                FROM analysis_history
-                WHERE user_id IS NULL
-                ORDER BY id DESC
-                LIMIT ?
-                """,
-                (limit,),
-            ).fetchall()
+        rows = conn.execute(
+            """
+            SELECT id, user_id, analyzed_at, subject, sender_from, reply_to,
+                   overall_risk_level, combined_risk_score
+            FROM analysis_history
+            WHERE user_id = ?
+            ORDER BY id DESC
+            LIMIT ?
+            """,
+            (user_id, limit),
+        ).fetchall()
         return [dict(row) for row in rows]
 
 
 def get_analysis_by_id(scan_id: int, user_id: int | None = None) -> dict | None:
+    if user_id is None:
+        return None
     init_db()
     with sqlite3.connect(DB_PATH) as conn:
         conn.row_factory = sqlite3.Row
-        if user_id is not None:
-            row = conn.execute(
-                """
-                SELECT id, user_id, analyzed_at, result_json
-                FROM analysis_history
-                WHERE id = ? AND user_id = ?
-                """,
-                (scan_id, user_id),
-            ).fetchone()
-        else:
-            row = conn.execute(
-                """
-                SELECT id, user_id, analyzed_at, result_json
-                FROM analysis_history
-                WHERE id = ?
-                """,
-                (scan_id,),
-            ).fetchone()
+        row = conn.execute(
+            """
+            SELECT id, user_id, analyzed_at, result_json
+            FROM analysis_history
+            WHERE id = ? AND user_id = ?
+            """,
+            (scan_id, user_id),
+        ).fetchone()
 
         if not row:
             return None

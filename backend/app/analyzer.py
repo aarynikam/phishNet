@@ -2,7 +2,7 @@ import re
 from urllib.parse import urlparse
 from app.attachment_scanner import scan_attachments_metadata
 from app.auth_analyzer import analyze_email_authentication
-from app.url_detector import analyze_urls_advanced
+from app.url_detector import analyze_urls_advanced, detect_lookalike_domain
 
 URGENCY_PHRASES = [
     "urgent",
@@ -33,6 +33,11 @@ CREDENTIAL_OR_PAYMENT_KEYWORDS = [
     "card information",
     "tax refund",
 ]
+
+
+def _contains_whole_phrase(text: str, phrase: str) -> bool:
+    """Match a keyword or phrase on word boundaries so substrings like 'shipping' don't match 'pin'."""
+    return re.search(rf"\b{re.escape(phrase)}\b", text) is not None
 
 
 def _extract_domain(header_value: str) -> str:
@@ -80,7 +85,19 @@ def analyze_email_rules(parsed: dict, raw_email: str = "") -> dict:
             f"Return-Path domain ('{return_path_domain}') does not match From domain ('{from_domain}')."
         )
 
-    matched_urgency = [phrase for phrase in URGENCY_PHRASES if phrase in combined_text]
+    has_lookalike_sender = False
+    for label, dom in (("From", from_domain), ("Reply-To", reply_to_domain), ("Return-Path", return_path_domain)):
+        lookalike_target = detect_lookalike_domain(dom)
+        if lookalike_target:
+            rule_score += 25.0
+            has_lookalike_sender = True
+            findings.append(
+                f"Lookalike {label} domain '{dom}' closely resembles '{lookalike_target}'."
+            )
+
+    matched_urgency = [
+        phrase for phrase in URGENCY_PHRASES if _contains_whole_phrase(combined_text, phrase)
+    ]
     if matched_urgency:
         urgency_points = min(20.0, len(matched_urgency) * 6.0)
         rule_score += urgency_points
@@ -88,7 +105,9 @@ def analyze_email_rules(parsed: dict, raw_email: str = "") -> dict:
             f"Urgency or pressure language detected: {', '.join(matched_urgency[:4])}."
         )
 
-    matched_sensitive = [kw for kw in CREDENTIAL_OR_PAYMENT_KEYWORDS if kw in combined_text]
+    matched_sensitive = [
+        kw for kw in CREDENTIAL_OR_PAYMENT_KEYWORDS if _contains_whole_phrase(combined_text, kw)
+    ]
     if matched_sensitive:
         sensitive_points = min(18.0, len(matched_sensitive) * 6.0)
         rule_score += sensitive_points
@@ -97,7 +116,7 @@ def analyze_email_rules(parsed: dict, raw_email: str = "") -> dict:
         )
 
     auth_info = analyze_email_authentication(raw_email, parsed)
-    url_info = analyze_urls_advanced(urls)
+    url_info = analyze_urls_advanced(urls, html_links=parsed.get("html_links"))
     att_info = scan_attachments_metadata(attachments)
 
     findings.extend(auth_info["findings"])
@@ -124,4 +143,11 @@ def analyze_email_rules(parsed: dict, raw_email: str = "") -> dict:
         "auth_analysis": auth_info,
         "url_analysis": url_info,
         "attachment_analysis": att_info,
+        "signals": {
+            "has_urgency": bool(matched_urgency),
+            "has_credential_request": bool(matched_sensitive),
+            "has_lookalike_sender": has_lookalike_sender,
+            "has_lookalike_link": bool(url_info.get("has_lookalike_domain")),
+            "has_disguised_link": bool(url_info.get("has_disguised_link")),
+        },
     }

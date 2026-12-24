@@ -7,7 +7,7 @@ from app.analyzer import analyze_email_rules
 from app.ml_model import PhishingClassifier
 from app.database import init_db, save_analysis, list_history, get_analysis_by_id
 from app.auth_users import register_user, login_user, get_user_from_token, logout_token
-from app.config import CORS_ORIGINS, MAX_EML_BYTES
+from app.config import CORS_ORIGINS, MAX_EML_BYTES, MAX_TEXT_CHARS
 
 app = FastAPI(title="PhishNet API", version="0.7.0")
 init_db()
@@ -88,13 +88,48 @@ def _format_report_text(record: dict) -> str:
     return "\n".join(lines)
 
 
+def _resolve_user(token: str | None, required: bool = False) -> dict | None:
+    clean_token = (token or "").strip()
+    if not clean_token:
+        if required:
+            raise HTTPException(status_code=401, detail="Authentication required. Please sign in.")
+        return None
+    user = get_user_from_token(clean_token)
+    if not user:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or expired session token. Please sign in again.",
+        )
+    return user
+
+
 def _run_full_analysis(raw_email: str, user_id: int | None = None) -> dict:
     parsed = parse_raw_email(raw_email)
     rule_result = analyze_email_rules(parsed, raw_email=raw_email)
     ml_prob = classifier.predict_probability(parsed["subject"], parsed["body"])
+    ml_top_words = classifier.explain_phishing_words(parsed["subject"], parsed["body"])
     ml_score = round(ml_prob * 100, 1)
 
     combined_score = round(min(100.0, (rule_result["rule_score"] * 0.6) + (ml_score * 0.4)), 1)
+
+    signals = rule_result.get("signals", {})
+    has_cred = bool(signals.get("has_credential_request"))
+    has_urgency = bool(signals.get("has_urgency"))
+    has_lookalike = bool(signals.get("has_lookalike_sender") or signals.get("has_lookalike_link"))
+    has_disguised = bool(signals.get("has_disguised_link"))
+
+    if has_cred and (has_lookalike or has_disguised):
+        if combined_score < 75.0:
+            combined_score = 75.0
+        rule_result["findings"].append(
+            "Risk override applied: credential request with lookalike domain or disguised link -> Critical."
+        )
+    elif has_cred and has_urgency:
+        if combined_score < 50.0:
+            combined_score = 50.0
+        rule_result["findings"].append(
+            "Risk override applied: credential request with urgency -> at least High."
+        )
 
     if combined_score >= 75:
         overall_risk = "Critical"
@@ -115,12 +150,15 @@ def _run_full_analysis(raw_email: str, user_id: int | None = None) -> dict:
         "url_analysis": rule_result.get("url_analysis", {}),
         "attachment_analysis": rule_result.get("attachment_analysis", {}),
         "ml_phishing_probability": ml_prob,
+        "ml_top_words": ml_top_words,
         "combined_risk_score": combined_score,
         "overall_risk_level": overall_risk,
         "disclaimer": "Risk scores are estimates to support human judgment, not a guaranteed verdict.",
     }
-    scan_id = save_analysis(result, user_id=user_id)
-    result["id"] = scan_id
+    if user_id is not None:
+        result["id"] = save_analysis(result, user_id=user_id)
+    else:
+        result["id"] = None
     return result
 
 
@@ -153,15 +191,18 @@ def api_logout(x_auth_token: str | None = Header(default=None)):
 
 @app.get("/api/auth/me")
 def api_me(x_auth_token: str | None = Header(default=None)):
-    user = get_user_from_token(x_auth_token)
-    if not user:
-        raise HTTPException(status_code=401, detail="Not authenticated")
+    user = _resolve_user(x_auth_token, required=True)
     return {"user": user}
 
 
 @app.post("/api/analyze/text")
 def analyze_text(payload: EmailTextRequest, x_auth_token: str | None = Header(default=None)):
-    user = get_user_from_token(x_auth_token)
+    user = _resolve_user(x_auth_token, required=False)
+    if len(payload.raw_email) > MAX_TEXT_CHARS:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Email text exceeds maximum allowed length of {MAX_TEXT_CHARS} characters.",
+        )
     user_id = user["user_id"] if user else None
     return _run_full_analysis(payload.raw_email, user_id=user_id)
 
@@ -171,29 +212,40 @@ async def analyze_eml(
     file: UploadFile = File(...),
     x_auth_token: str | None = Header(default=None),
 ):
-    user = get_user_from_token(x_auth_token)
+    user = _resolve_user(x_auth_token, required=False)
     user_id = user["user_id"] if user else None
-    raw_bytes = await file.read()
-    if len(raw_bytes) > MAX_EML_BYTES:
-        raise HTTPException(
-            status_code=413,
-            detail=f"File exceeds maximum allowed size of {MAX_EML_BYTES} bytes.",
-        )
-    content = raw_bytes.decode("utf-8", errors="replace")
+    chunks: list[bytes] = []
+    total_bytes = 0
+    chunk_size = 64 * 1024
+    while True:
+        chunk = await file.read(chunk_size)
+        if not chunk:
+            break
+        total_bytes += len(chunk)
+        if total_bytes > MAX_EML_BYTES:
+            raise HTTPException(
+                status_code=413,
+                detail=f"File exceeds maximum allowed size of {MAX_EML_BYTES} bytes.",
+            )
+        chunks.append(chunk)
+    content = b"".join(chunks).decode("utf-8", errors="replace")
     return _run_full_analysis(content, user_id=user_id)
 
 @app.get("/api/history")
-def get_history(limit: int = 20, x_auth_token: str | None = Header(default=None)):
-    user = get_user_from_token(x_auth_token)
-    user_id = user["user_id"] if user else None
-    return {"items": list_history(limit=limit, user_id=user_id)}
+def get_history(
+    limit: int = Query(default=20, ge=1, le=100),
+    x_auth_token: str | None = Header(default=None),
+):
+    user = _resolve_user(x_auth_token, required=False)
+    if not user:
+        return {"items": []}
+    return {"items": list_history(limit=limit, user_id=user["user_id"])}
 
 
 @app.get("/api/history/{scan_id}")
 def get_history_item(scan_id: int, x_auth_token: str | None = Header(default=None)):
-    user = get_user_from_token(x_auth_token)
-    user_id = user["user_id"] if user else None
-    record = get_analysis_by_id(scan_id, user_id=user_id)
+    user = _resolve_user(x_auth_token, required=True)
+    record = get_analysis_by_id(scan_id, user_id=user["user_id"])
     if not record:
         raise HTTPException(status_code=404, detail="Scan record not found")
     return record
@@ -202,13 +254,10 @@ def get_history_item(scan_id: int, x_auth_token: str | None = Header(default=Non
 @app.get("/api/reports/{scan_id}", response_class=PlainTextResponse)
 def download_report(
     scan_id: int,
-    token: str | None = Query(default=None),
     x_auth_token: str | None = Header(default=None),
 ):
-    effective_token = x_auth_token or token
-    user = get_user_from_token(effective_token)
-    user_id = user["user_id"] if user else None
-    record = get_analysis_by_id(scan_id, user_id=user_id)
+    user = _resolve_user(x_auth_token, required=True)
+    record = get_analysis_by_id(scan_id, user_id=user["user_id"])
     if not record:
         raise HTTPException(status_code=404, detail="Report not found")
     report_text = _format_report_text(record)

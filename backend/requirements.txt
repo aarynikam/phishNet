@@ -1,5 +1,8 @@
-fastapi
-uvicorn
-python-multipart
-scikit-learn
-pandas
+fastapi==0.165.0
+uvicorn==0.54.0
+python-multipart==0.0.34
+scikit-learn==1.9.1
+pandas==3.1.1
+joblib==1.6.0
+pytest==9.2.0
+httpx2==2.18.2

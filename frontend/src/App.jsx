@@ -67,12 +67,30 @@ export default function App() {
 
   const authHeaders = authToken ? { "X-Auth-Token": authToken } : {};
 
+  const handleSessionExpired = (message = "Your session has expired or is invalid. Please sign in again.") => {
+    setAuthToken("");
+    setCurrentUser(null);
+    setHistory([]);
+    setResult(null);
+    localStorage.removeItem("phishnet_token");
+    localStorage.removeItem("phishnet_user");
+    setAuthError(message);
+  };
+
   const fetchHistory = async (tokenOverride) => {
     const activeToken = tokenOverride !== undefined ? tokenOverride : authToken;
+    if (!activeToken) {
+      setHistory([]);
+      return;
+    }
     try {
       const res = await fetch(`${API_BASE}/api/history`, {
-        headers: activeToken ? { "X-Auth-Token": activeToken } : {},
+        headers: { "X-Auth-Token": activeToken },
       });
+      if (res.status === 401) {
+        handleSessionExpired();
+        return;
+      }
       if (res.ok) {
         const data = await res.json();
         setHistory(data.items || []);
@@ -164,6 +182,11 @@ export default function App() {
         });
       }
 
+      if (response.status === 401 && authToken) {
+        handleSessionExpired();
+        throw new Error("Your session has expired or is invalid. Please sign in again.");
+      }
+
       if (!response.ok) {
   let message = "Backend returned an error. Make sure FastAPI is running on port 8000.";
   try {
@@ -193,6 +216,11 @@ export default function App() {
       const res = await fetch(`${API_BASE}/api/history/${scanId}`, {
         headers: authHeaders,
       });
+      if (res.status === 401) {
+        handleSessionExpired();
+        setError("Your session has expired or is invalid. Please sign in again.");
+        return;
+      }
       if (res.ok) {
         const data = await res.json();
         setResult(data);
@@ -202,10 +230,34 @@ export default function App() {
     }
   };
 
-  const handleDownloadReport = (scanId) => {
+  const handleDownloadReport = async (scanId) => {
     if (!scanId) return;
-    const query = authToken ? `?token=${encodeURIComponent(authToken)}` : "";
-    window.open(`${API_BASE}/api/reports/${scanId}${query}`, "_blank");
+    setError("");
+    try {
+      const res = await fetch(`${API_BASE}/api/reports/${scanId}`, {
+        headers: authHeaders,
+      });
+      if (res.status === 401) {
+        handleSessionExpired();
+        setError("Your session has expired or is invalid. Please sign in again.");
+        return;
+      }
+      if (!res.ok) {
+        throw new Error("Could not download report.");
+      }
+      const text = await res.text();
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `phishnet_report_${scanId}.txt`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(err.message || "Could not download report.");
+    }
   };
 
   return (
@@ -446,6 +498,23 @@ export default function App() {
                     <strong>{Math.round(result.ml_phishing_probability * 100)}%</strong>
                   </div>
                 </div>
+                {result.ml_top_words?.length > 0 && (
+                  <div className="text-xs bg-slate-50 p-3 rounded-lg border border-slate-200">
+                    <p className="font-semibold text-slate-700 mb-1.5">
+                      Top Words Pushing ML Toward Phishing:
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {result.ml_top_words.map((item, idx) => (
+                        <span
+                          key={idx}
+                          className="px-2 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-800 font-mono"
+                        >
+                          {item.word} (+{item.weight})
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <ul className="space-y-2 text-sm">
                   {result.rule_analysis.findings.map((item, idx) => (
                     <li
