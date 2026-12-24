@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Auth from "./components/Auth";
 import EmailInput from "./components/EmailInput";
 import Header from "./components/Header";
 import History from "./components/History";
-import ResultCard from "./components/ResultCard";
-import { API_BASE, toFriendlyError } from "./constants";
+import ResultCard, { ResultSkeleton } from "./components/ResultCard";
+import { API_BASE, scrollToSection, toFriendlyError } from "./constants";
 
 export default function App() {
   const [mode, setMode] = useState("text");
@@ -14,6 +14,7 @@ export default function App() {
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   // Auth state
   const [authMode, setAuthMode] = useState("login");
@@ -29,6 +30,10 @@ export default function App() {
     }
   });
   const [authError, setAuthError] = useState("");
+  const [authSuccess, setAuthSuccess] = useState("");
+
+  const textareaRef = useRef(null);
+  const dropZoneRef = useRef(null);
 
   const authHeaders = authToken ? { "X-Auth-Token": authToken } : {};
 
@@ -38,6 +43,7 @@ export default function App() {
       setCurrentUser(null);
       setHistory([]);
       setResult(null);
+      setAuthSuccess("");
       localStorage.removeItem("phishnet_token");
       localStorage.removeItem("phishnet_user");
       setAuthError(message);
@@ -65,7 +71,7 @@ export default function App() {
           setHistory(data.items || []);
         }
       } catch {
-        // Silently skip initial history fetch when backend is still waking up
+        // Silently skip background history fetch when backend is still waking up
       }
     },
     [authToken, handleSessionExpired]
@@ -100,6 +106,7 @@ export default function App() {
   const handleAuthSubmit = async (e) => {
     e.preventDefault();
     setAuthError("");
+    setAuthSuccess("");
     const endpoint = authMode === "register" ? "/api/auth/register" : "/api/auth/login";
     try {
       const res = await fetch(`${API_BASE}${endpoint}`, {
@@ -117,7 +124,13 @@ export default function App() {
       localStorage.setItem("phishnet_user", JSON.stringify(data.user));
       setPassword("");
       setResult(null);
+      setAuthSuccess(
+        authMode === "register"
+          ? `Account created. Signed in as ${data.user.username}.`
+          : `Welcome back, ${data.user.username}.`
+      );
       await fetchHistory(data.token);
+      scrollToSection("analyzer", mode === "text" ? textareaRef.current : dropZoneRef.current);
     } catch (err) {
       setAuthError(toFriendlyError(err, "Authentication failed. Please try again."));
     }
@@ -138,6 +151,7 @@ export default function App() {
     setCurrentUser(null);
     setResult(null);
     setHistory([]);
+    setAuthSuccess("You have been logged out.");
     localStorage.removeItem("phishnet_token");
     localStorage.removeItem("phishnet_user");
   };
@@ -145,15 +159,26 @@ export default function App() {
   const handleAnalyze = async (e) => {
     e.preventDefault();
     setError("");
+    setNotice("");
     setResult(null);
+
+    if (mode === "text" && !rawEmail.trim()) {
+      setError("Please paste an email or click a sample button first.");
+      textareaRef.current?.focus({ preventScroll: true });
+      return;
+    }
+    if (mode === "file" && !emlFile) {
+      setError("Please select or drop a .eml file to analyze.");
+      dropZoneRef.current?.focus({ preventScroll: true });
+      return;
+    }
+
     setLoading(true);
+    window.setTimeout(() => scrollToSection("results"), 30);
 
     try {
       let response;
       if (mode === "text") {
-        if (!rawEmail.trim()) {
-          throw new Error("Please paste an email or click a sample button first.");
-        }
         response = await fetch(`${API_BASE}/api/analyze/text`, {
           method: "POST",
           headers: {
@@ -163,9 +188,6 @@ export default function App() {
           body: JSON.stringify({ raw_email: rawEmail }),
         });
       } else {
-        if (!emlFile) {
-          throw new Error("Please select or drop a .eml file to analyze.");
-        }
         const formData = new FormData();
         formData.append("file", emlFile);
         response = await fetch(`${API_BASE}/api/analyze/eml`, {
@@ -199,8 +221,10 @@ export default function App() {
       const data = await response.json();
       setResult(data);
       await fetchHistory();
+      window.setTimeout(() => scrollToSection("results"), 40);
     } catch (err) {
       setError(toFriendlyError(err, "Something went wrong while analyzing the email."));
+      window.setTimeout(() => scrollToSection("analyzer"), 40);
     } finally {
       setLoading(false);
     }
@@ -222,6 +246,7 @@ export default function App() {
       }
       const data = await res.json();
       setResult(data);
+      window.setTimeout(() => scrollToSection("results"), 40);
     } catch (err) {
       setError(toFriendlyError(err, "Could not load saved scan details."));
     }
@@ -252,16 +277,26 @@ export default function App() {
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
+      setNotice(`Report #${scanId} downloaded.`);
     } catch (err) {
       setError(toFriendlyError(err, "Could not download report."));
     }
   };
 
-  return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
-      <Header />
+  const handleAnalyzeAnother = () => {
+    const target = mode === "text" ? textareaRef.current : dropZoneRef.current;
+    scrollToSection("analyzer", target);
+  };
 
-      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+  return (
+    <div className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col">
+      <Header
+        hasResults={Boolean(result || loading)}
+        isSignedIn={Boolean(currentUser)}
+        onNavigate={(sectionId) => scrollToSection(sectionId)}
+      />
+
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
         <Auth
           authMode={authMode}
           setAuthMode={setAuthMode}
@@ -272,8 +307,10 @@ export default function App() {
           currentUser={currentUser}
           authError={authError}
           setAuthError={setAuthError}
+          authSuccess={authSuccess}
           onSubmit={handleAuthSubmit}
           onLogout={handleLogout}
+          onViewHistory={() => scrollToSection("history")}
         />
 
         <EmailInput
@@ -286,11 +323,23 @@ export default function App() {
           loading={loading}
           error={error}
           setError={setError}
+          notice={notice}
+          setNotice={setNotice}
           onSubmit={handleAnalyze}
+          textareaRef={textareaRef}
+          dropZoneRef={dropZoneRef}
         />
 
-        {result && (
-          <ResultCard result={result} onDownloadReport={handleDownloadReport} />
+        {loading ? (
+          <ResultSkeleton />
+        ) : (
+          result && (
+            <ResultCard
+              result={result}
+              onDownloadReport={handleDownloadReport}
+              onAnalyzeAnother={handleAnalyzeAnother}
+            />
+          )
         )}
 
         <History
