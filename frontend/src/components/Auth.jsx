@@ -17,22 +17,22 @@ export default function Auth({
     <section
       id="account"
       aria-label="Account access"
-      className="scroll-mt-24 bg-white rounded-xl border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] p-4 sm:p-5 transition hover:border-slate-300/90"
+      className="scroll-mt-28 bg-[#171311] rounded-[4px] border border-[#4a382d] p-4 sm:p-5 transition hover:border-[#664e3f]"
     >
       {currentUser ? (
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
           <div className="flex items-center gap-3 min-w-0">
             <span
-              className="w-9 h-9 rounded-full bg-slate-900 text-white text-xs font-semibold uppercase flex items-center justify-center shrink-0"
+              className="w-9 h-9 rounded-[4px] bg-[#d98a55] text-[#1c0d03] text-xs font-bold uppercase flex items-center justify-center shrink-0"
               aria-hidden="true"
             >
               {currentUser.username.slice(0, 2)}
             </span>
             <div className="min-w-0">
-              <p className="text-slate-900 font-semibold leading-tight truncate">
+              <p className="text-[#f6e9df] font-bold leading-tight truncate">
                 {currentUser.username}
               </p>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#98877b]">
                 Signed in &middot; Scans are saved privately to your account
               </p>
             </div>
@@ -42,14 +42,14 @@ export default function Auth({
             <button
               type="button"
               onClick={onViewHistory}
-              className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-[0.98] text-slate-800 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
+              className="px-3 py-1.5 rounded-[4px] border border-[#4a382d] bg-[#0f0c0b] hover:border-[#d98a55] active:scale-[0.98] text-[#f6e9df] text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d98a55]"
             >
               View History
             </button>
             <button
               type="button"
               onClick={onLogout}
-              className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-700 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
+              className="px-3 py-1.5 rounded-[4px] border border-[#4a382d] bg-transparent hover:bg-[#0f0c0b] active:scale-[0.98] text-[#98877b] hover:text-[#f6e9df] text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d98a55]"
             >
               Log Out
             </button>
@@ -59,7 +59,7 @@ export default function Auth({
         <form onSubmit={onSubmit} className="space-y-3" noValidate>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
             <div
-              className="inline-flex rounded-lg bg-slate-100 p-0.5 self-start border border-slate-200/70"
+              className="inline-flex rounded-[4px] bg-[#0f0c0b] p-0.5 self-start border border-[#4a382d]"
               role="group"
               aria-label="Authentication mode"
             >
@@ -70,10 +70,10 @@ export default function Auth({
                   setAuthMode("login");
                   setAuthError("");
                 }}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 ${
+                className={`px-3 py-1.5 rounded-[4px] text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d98a55] ${
                   authMode === "login"
-                    ? "bg-white text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.08)]"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-[#d98a55] text-[#1c0d03]"
+                    : "text-[#f6e9df] hover:text-[#d98a55]"
                 }`}
               >
                 Log In
@@ -85,16 +85,16 @@ export default function Auth({
                   setAuthMode("register");
                   setAuthError("");
                 }}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 ${
+                className={`px-3 py-1.5 rounded-[4px] text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d98a55] ${
                   authMode === "register"
-                    ? "bg-white text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.08)]"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-[#d98a55] text-[#1c0d03]"
+                    : "text-[#f6e9df] hover:text-[#d98a55]"
                 }`}
               >
                 Create Account
               </button>
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#98877b]">
               Optional &middot; Sign in to save scan history, or analyze directly as a guest.
             </p>
           </div>
@@ -111,7 +111,7 @@ export default function Auth({
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Username (min 3 characters)"
-                className="w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-400"
+                className="w-full rounded-[4px] border border-[#4a382d] bg-[#0f0c0b] px-3 py-2 text-sm text-[#f6e9df] placeholder:text-[#98877b] transition focus:outline-none focus:ring-1 focus:ring-[#d98a55] focus:border-[#d98a55]"
               />
             </div>
             <div>
@@ -125,12 +125,12 @@ export default function Auth({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Password (min 6 characters)"
-                className="w-full rounded-lg border border-slate-200 bg-slate-50/50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-400"
+                className="w-full rounded-[4px] border border-[#4a382d] bg-[#0f0c0b] px-3 py-2 text-sm text-[#f6e9df] placeholder:text-[#98877b] transition focus:outline-none focus:ring-1 focus:ring-[#d98a55] focus:border-[#d98a55]"
               />
             </div>
             <button
               type="submit"
-              className="px-5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-1"
+              className="px-5 py-2 rounded-[4px] bg-[#d98a55] hover:brightness-105 active:scale-[0.98] text-[#1c0d03] text-sm font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d98a55] focus-visible:ring-offset-2 focus-visible:ring-offset-[#171311]"
             >
               {authMode === "register" ? "Sign Up" : "Log In"}
             </button>
@@ -139,7 +139,7 @@ export default function Auth({
           {authError && (
             <p
               role="alert"
-              className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 font-medium"
+              className="text-xs text-red-200 bg-red-950/50 border border-red-500/60 rounded-[4px] px-3 py-2 font-medium"
             >
               {authError}
             </p>
@@ -150,7 +150,7 @@ export default function Auth({
       {authSuccess && (
         <p
           role="status"
-          className="mt-3 text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 font-medium"
+          className="mt-3 text-xs text-emerald-200 bg-emerald-950/45 border border-emerald-500/60 rounded-[4px] px-3 py-2 font-medium"
         >
           {authSuccess}
         </p>

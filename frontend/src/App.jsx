@@ -289,29 +289,40 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col">
+    <div className="min-h-screen text-[#f6e9df] flex flex-col">
       <Header
         hasResults={Boolean(result || loading)}
         isSignedIn={Boolean(currentUser)}
         onNavigate={(sectionId) => scrollToSection(sectionId)}
       />
 
-      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-        <Auth
-          authMode={authMode}
-          setAuthMode={setAuthMode}
-          username={username}
-          setUsername={setUsername}
-          password={password}
-          setPassword={setPassword}
-          currentUser={currentUser}
-          authError={authError}
-          setAuthError={setAuthError}
-          authSuccess={authSuccess}
-          onSubmit={handleAuthSubmit}
-          onLogout={handleLogout}
-          onViewHistory={() => scrollToSection("history")}
-        />
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          <div className="space-y-2 lg:pt-2">
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#f6e9df] leading-tight">
+              Is that email safe to trust?
+            </h2>
+            <p className="text-sm sm:text-base text-[#98877b]">
+              Check the sender, links and wording before you click.
+            </p>
+          </div>
+
+          <Auth
+            authMode={authMode}
+            setAuthMode={setAuthMode}
+            username={username}
+            setUsername={setUsername}
+            password={password}
+            setPassword={setPassword}
+            currentUser={currentUser}
+            authError={authError}
+            setAuthError={setAuthError}
+            authSuccess={authSuccess}
+            onSubmit={handleAuthSubmit}
+            onLogout={handleLogout}
+            onViewHistory={() => scrollToSection("history")}
+          />
+        </div>
 
         <EmailInput
           mode={mode}

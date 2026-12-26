@@ -77,20 +77,24 @@ export default function EmailInput({
     <section
       id="analyzer"
       aria-label="Email analyzer input"
-      className="scroll-mt-24 bg-white rounded-xl border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] p-5 sm:p-6"
+      className="scroll-mt-28 bg-[#171311] rounded-[4px] border border-[#4a382d] p-5 sm:p-6"
     >
       <div className="mb-5">
-        <h2 className="text-base sm:text-lg font-semibold tracking-tight text-slate-900">
+        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#f6e9df]">
           Inspect an Email
         </h2>
-        <p className="text-sm text-slate-500 mt-0.5">
-          Paste raw email content (with headers) or drop an <span className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">.eml</span> file for static rule and ML analysis.
+        <p className="text-xs sm:text-sm text-[#98877b] mt-1">
+          Paste raw email content (with headers) or drop an{" "}
+          <span className="font-mono text-xs bg-[#0f0c0b] border border-[#4a382d] px-1.5 py-0.5 rounded-[4px] text-[#f6e9df]">
+            .eml
+          </span>{" "}
+          file for static rule and ML analysis.
         </p>
       </div>
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
         <div
-          className="inline-flex rounded-lg bg-slate-100 p-0.5 self-start border border-slate-200/70"
+          className="inline-flex rounded-[4px] bg-[#0f0c0b] p-0.5 self-start border border-[#4a382d]"
           role="tablist"
           aria-label="Email input method"
         >
@@ -105,10 +109,10 @@ export default function EmailInput({
               setError("");
               setNotice("");
             }}
-            className={`px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 ${
+            className={`px-3.5 py-1.5 rounded-[4px] text-xs sm:text-sm font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d98a55] ${
               mode === "text"
-                ? "bg-white text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.08)]"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-[#d98a55] text-[#1c0d03]"
+                : "text-[#f6e9df] hover:text-[#d98a55]"
             }`}
           >
             Paste Email Content
@@ -124,10 +128,10 @@ export default function EmailInput({
               setError("");
               setNotice("");
             }}
-            className={`px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 ${
+            className={`px-3.5 py-1.5 rounded-[4px] text-xs sm:text-sm font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d98a55] ${
               mode === "file"
-                ? "bg-white text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.08)]"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-[#d98a55] text-[#1c0d03]"
+                : "text-[#f6e9df] hover:text-[#d98a55]"
             }`}
           >
             Upload .eml File
@@ -139,14 +143,14 @@ export default function EmailInput({
             <button
               type="button"
               onClick={() => loadSample(PHISHING_SAMPLE, "Phishing sample")}
-              className="px-3 py-1.5 rounded-lg border border-red-200 bg-red-50/70 text-red-800 hover:bg-red-100 active:scale-[0.98] font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+              className="px-3.5 py-1.5 rounded-[4px] border border-red-500/70 bg-red-950/35 text-red-200 hover:bg-red-950/65 active:scale-[0.98] font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
             >
               Load Phishing Sample
             </button>
             <button
               type="button"
               onClick={() => loadSample(SAFE_SAMPLE, "Safe sample")}
-              className="px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100 active:scale-[0.98] font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+              className="px-3.5 py-1.5 rounded-[4px] border border-emerald-500/70 bg-emerald-950/35 text-emerald-200 hover:bg-emerald-950/65 active:scale-[0.98] font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
               Load Safe Sample
             </button>
@@ -157,7 +161,7 @@ export default function EmailInput({
       <form onSubmit={onSubmit} className="space-y-4">
         {mode === "text" ? (
           <div id="panel-text" role="tabpanel" aria-labelledby="tab-text">
-            <label htmlFor="raw-email-input" className="block text-xs font-medium text-slate-600 mb-1.5">
+            <label htmlFor="raw-email-input" className="block text-xs font-bold text-[#f6e9df] mb-1.5">
               Raw email text (headers + message body)
             </label>
             <textarea
@@ -167,7 +171,7 @@ export default function EmailInput({
               value={rawEmail}
               onChange={(e) => setRawEmail(e.target.value)}
               placeholder="Paste raw email text (including From, Reply-To, Subject, and message body)..."
-              className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-3.5 font-mono text-[13px] leading-relaxed text-slate-900 placeholder:text-slate-400 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400"
+              className="w-full rounded-[4px] border border-[#4a382d] bg-[#0f0c0b] p-3.5 font-mono text-[13px] leading-relaxed text-[#f6e9df] placeholder:text-[#98877b] transition focus:outline-none focus:ring-1 focus:ring-[#d98a55] focus:border-[#d98a55]"
             />
           </div>
         ) : (
@@ -182,10 +186,10 @@ export default function EmailInput({
               onDrop={handleDrop}
               onKeyDown={handleDropZoneKeyDown}
               onClick={() => fileInputRef.current?.click()}
-              className={`border-2 border-dashed rounded-xl p-8 sm:p-10 text-center transition focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 ${
+              className={`border-2 border-dashed rounded-[4px] p-8 sm:p-10 text-center transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d98a55] ${
                 isDragging
-                  ? "border-slate-900 bg-slate-100/80 scale-[1.005]"
-                  : "border-slate-200 bg-slate-50/50 hover:border-slate-400 hover:bg-slate-50"
+                  ? "border-[#d98a55] bg-[#2e1b12]/60"
+                  : "border-[#4a382d] bg-[#0f0c0b] hover:border-[#d98a55]/70"
               }`}
             >
               <input
@@ -196,10 +200,10 @@ export default function EmailInput({
                 onChange={(e) => acceptFile(e.target.files?.[0] || null)}
               />
               <div
-                className={`w-11 h-11 rounded-xl border mx-auto mb-3 flex items-center justify-center transition ${
+                className={`w-11 h-11 rounded-[4px] border mx-auto mb-3 flex items-center justify-center transition ${
                   isDragging
-                    ? "bg-slate-900 border-slate-900 text-white"
-                    : "bg-white border-slate-200 text-slate-500"
+                    ? "bg-[#d98a55] border-[#d98a55] text-[#1c0d03]"
+                    : "bg-[#171311] border-[#4a382d] text-[#d98a55]"
                 }`}
                 aria-hidden="true"
               >
@@ -217,14 +221,14 @@ export default function EmailInput({
                   <line x1="12" y1="3" x2="12" y2="15" />
                 </svg>
               </div>
-              <p className="text-sm font-semibold text-slate-900">
+              <p className="text-sm font-bold text-[#f6e9df]">
                 {isDragging
                   ? "Release to load your .eml file"
                   : emlFile
                     ? emlFile.name
                     : "Drag & drop a .eml file here, or click to browse"}
               </p>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-[#98877b] mt-1">
                 {emlFile
                   ? `${formatFileSize(emlFile.size)} • Ready to analyze safely as untrusted text`
                   : "Files are parsed safely as untrusted text without opening attachments or visiting links."}
@@ -232,8 +236,8 @@ export default function EmailInput({
             </div>
 
             {emlFile && (
-              <div className="mt-3 flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
-                <span className="font-mono text-slate-800 truncate">
+              <div className="mt-3 flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[4px] bg-[#0f0c0b] border border-[#4a382d] text-xs">
+                <span className="font-mono text-[#f6e9df] truncate">
                   {emlFile.name} ({formatFileSize(emlFile.size)})
                 </span>
                 <button
@@ -243,7 +247,7 @@ export default function EmailInput({
                     setNotice("");
                     if (fileInputRef.current) fileInputRef.current.value = "";
                   }}
-                  className="text-slate-600 hover:text-slate-900 font-medium shrink-0 underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 rounded"
+                  className="text-[#d98a55] hover:underline font-bold shrink-0 underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d98a55] rounded-[4px]"
                 >
                   Remove
                 </button>
@@ -255,7 +259,7 @@ export default function EmailInput({
         {notice && !error && (
           <div
             role="status"
-            className="px-3.5 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium"
+            className="px-3.5 py-2 rounded-[4px] bg-emerald-950/45 border border-emerald-500/60 text-emerald-200 text-xs font-medium"
           >
             {notice}
           </div>
@@ -264,7 +268,7 @@ export default function EmailInput({
         {error && (
           <div
             role="alert"
-            className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm"
+            className="p-3 rounded-[4px] bg-red-950/50 border border-red-500/60 text-red-200 text-sm"
           >
             {error}
           </div>
@@ -274,18 +278,18 @@ export default function EmailInput({
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed text-white font-medium text-sm px-6 py-2.5 rounded-lg shadow-[0_1px_2px_rgba(15,23,42,0.12)] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
+            className="inline-flex items-center justify-center gap-2 bg-[#d98a55] hover:brightness-105 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed text-[#1c0d03] font-bold text-sm px-6 py-2.5 rounded-[4px] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d98a55] focus-visible:ring-offset-2 focus-visible:ring-offset-[#171311]"
           >
             {loading && (
               <span
-                className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"
+                className="w-4 h-4 border-2 border-[#1c0d03]/30 border-t-[#1c0d03] rounded-full animate-spin"
                 aria-hidden="true"
               />
             )}
             <span>{loading ? "Analyzing Email..." : "Analyze Email"}</span>
           </button>
 
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-[#98877b]">
             First request may take about a minute if the server is waking up.
           </p>
         </div>

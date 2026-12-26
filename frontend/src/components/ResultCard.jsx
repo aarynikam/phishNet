@@ -19,7 +19,7 @@ function RiskGauge({ score, level }) {
           <path
             d="M 16 80 A 64 64 0 0 1 144 80"
             fill="none"
-            stroke="#e2e8f0"
+            stroke="#2a211c"
             strokeWidth="12"
             strokeLinecap="round"
           />
@@ -35,14 +35,14 @@ function RiskGauge({ score, level }) {
           />
         </svg>
         <div className="absolute inset-x-0 bottom-1 text-center leading-none">
-          <span className="text-4xl font-bold tracking-tight tabular-nums text-slate-900">
+          <span className="text-4xl font-bold tracking-tight tabular-nums text-[#f6e9df]">
             {clamped}
           </span>
-          <span className="text-xs font-medium text-slate-400 ml-1">/ 100</span>
+          <span className="text-xs font-medium text-[#98877b] ml-1">/ 100</span>
         </div>
       </div>
       <span
-        className={`mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold ${style.badge}`}
+        className={`mt-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-[4px] border text-xs font-bold ${style.badge}`}
       >
         <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} aria-hidden="true" />
         {level} Risk
@@ -53,13 +53,13 @@ function RiskGauge({ score, level }) {
 
 function groupFindings(findings = []) {
   const groups = [
-    { key: "overrides", title: "Risk Overrides", items: [], tone: "border-red-200 bg-red-50/70 text-red-950" },
-    { key: "headers", title: "Headers & Sender Domains", items: [], tone: "border-amber-200 bg-amber-50/60 text-amber-950" },
-    { key: "urls", title: "URLs & Disguised Links", items: [], tone: "border-orange-200 bg-orange-50/60 text-orange-950" },
-    { key: "auth", title: "Authentication Headers", items: [], tone: "border-slate-200 bg-slate-50 text-slate-800" },
-    { key: "content", title: "Content & Language", items: [], tone: "border-slate-200 bg-slate-50 text-slate-800" },
-    { key: "attachments", title: "Attachments", items: [], tone: "border-rose-200 bg-rose-50/60 text-rose-950" },
-    { key: "other", title: "General Assessment", items: [], tone: "border-slate-200 bg-slate-50 text-slate-800" },
+    { key: "overrides", title: "Risk Overrides", items: [], tone: "border-red-500/50 bg-red-950/40 text-red-100" },
+    { key: "headers", title: "Headers & Sender Domains", items: [], tone: "border-yellow-400/45 bg-yellow-950/35 text-yellow-100" },
+    { key: "urls", title: "URLs & Disguised Links", items: [], tone: "border-orange-500/50 bg-orange-950/40 text-orange-100" },
+    { key: "auth", title: "Authentication Headers", items: [], tone: "border-[#4a382d] bg-[#0f0c0b] text-[#f6e9df]" },
+    { key: "content", title: "Content & Language", items: [], tone: "border-[#4a382d] bg-[#0f0c0b] text-[#f6e9df]" },
+    { key: "attachments", title: "Attachments", items: [], tone: "border-red-500/45 bg-red-950/35 text-red-100" },
+    { key: "other", title: "General Assessment", items: [], tone: "border-[#4a382d] bg-[#0f0c0b] text-[#f6e9df]" },
   ];
 
   const byKey = Object.fromEntries(groups.map((g) => [g.key, g]));
@@ -106,12 +106,12 @@ export function ResultSkeleton() {
       id="results"
       aria-label="Analyzing email"
       aria-busy="true"
-      className="scroll-mt-24 space-y-5"
+      className="scroll-mt-28 space-y-5"
     >
-      <div className="bg-white rounded-xl border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] p-5 sm:p-6">
-        <div className="flex items-center gap-2.5 text-sm font-medium text-slate-700 mb-5">
+      <div className="bg-[#171311] rounded-[4px] border border-[#4a382d] p-5 sm:p-6">
+        <div className="flex items-center gap-2.5 text-sm font-medium text-[#f6e9df] mb-5">
           <span
-            className="w-4 h-4 border-2 border-slate-300 border-t-slate-900 rounded-full animate-spin"
+            className="w-4 h-4 border-2 border-[#4a382d] border-t-[#d98a55] rounded-full animate-spin"
             aria-hidden="true"
           />
           <span>Analyzing email headers, links, keywords, and ML indicators...</span>
@@ -120,18 +120,18 @@ export function ResultSkeleton() {
         <div className="animate-pulse space-y-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2.5 flex-1">
-              <div className="h-3 w-28 bg-slate-200 rounded" />
-              <div className="h-6 w-3/4 bg-slate-200 rounded" />
-              <div className="h-12 w-full bg-slate-100 rounded-lg" />
+              <div className="h-3 w-28 bg-[#2a211c] rounded-[4px]" />
+              <div className="h-6 w-3/4 bg-[#2a211c] rounded-[4px]" />
+              <div className="h-12 w-full bg-[#0f0c0b] border border-[#4a382d]/60 rounded-[4px]" />
             </div>
-            <div className="w-40 h-24 rounded-full bg-slate-100 shrink-0 mx-auto md:mx-0" />
+            <div className="w-40 h-24 rounded-full bg-[#0f0c0b] border border-[#4a382d]/60 shrink-0 mx-auto md:mx-0" />
           </div>
-          <div className="grid sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
-            <div className="h-8 bg-slate-100 rounded-lg" />
-            <div className="h-8 bg-slate-100 rounded-lg" />
+          <div className="grid sm:grid-cols-2 gap-4 pt-4 border-t border-[#4a382d]/60">
+            <div className="h-8 bg-[#0f0c0b] rounded-[4px]" />
+            <div className="h-8 bg-[#0f0c0b] rounded-[4px]" />
           </div>
         </div>
-        <p className="text-xs text-slate-500 mt-4">
+        <p className="text-xs text-[#98877b] mt-4">
           If the backend server was sleeping, this first request may take about a minute.
         </p>
       </div>
@@ -153,37 +153,37 @@ export default function ResultCard({
     <section
       id="results"
       aria-label="Analysis results"
-      className="scroll-mt-24 space-y-5"
+      className="scroll-mt-28 space-y-5"
     >
       {/* Prominent Risk Summary & Gauge */}
-      <div className="bg-white rounded-xl border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] p-5 sm:p-6">
+      <div className="bg-[#171311] rounded-[4px] border border-[#4a382d] p-5 sm:p-6">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="space-y-3 min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="uppercase tracking-wider font-semibold text-slate-500">
+              <span className="uppercase tracking-wider font-bold text-[#98877b]">
                 Analysis Report
               </span>
               {result.id ? (
-                <span className="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700 font-mono">
+                <span className="px-2 py-0.5 rounded-[4px] bg-[#0f0c0b] border border-[#4a382d] text-[#f6e9df] font-mono">
                   Scan #{result.id}
                 </span>
               ) : (
-                <span className="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-600">
+                <span className="px-2 py-0.5 rounded-[4px] bg-[#0f0c0b] border border-[#4a382d] text-[#98877b]">
                   Guest Scan (Not Saved)
                 </span>
               )}
             </div>
 
-            <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-slate-900 break-words">
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-[#f6e9df] break-words">
               {result.subject || "(No Subject)"}
             </h2>
 
-            <div className={`rounded-lg border p-3.5 text-sm ${style.banner}`}>
-              <p className="font-semibold">{style.summary}</p>
+            <div className={`rounded-[4px] border p-3.5 text-sm ${style.banner}`}>
+              <p className="font-bold">{style.summary}</p>
               <p className="text-xs sm:text-[13px] opacity-90 mt-1">{style.action}</p>
             </div>
 
-            <p className="text-xs text-slate-500">{result.disclaimer}</p>
+            <p className="text-xs text-[#98877b]">{result.disclaimer}</p>
           </div>
 
           <div className="flex flex-col sm:flex-row lg:flex-col items-center gap-4 shrink-0">
@@ -193,7 +193,7 @@ export default function ResultCard({
                 <button
                   type="button"
                   onClick={() => onDownloadReport(result.id)}
-                  className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white text-xs sm:text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-1"
+                  className="px-4 py-2 rounded-[4px] bg-[#d98a55] hover:brightness-105 active:scale-[0.98] text-[#1c0d03] text-xs sm:text-sm font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d98a55] focus-visible:ring-offset-2 focus-visible:ring-offset-[#171311]"
                 >
                   Download Report
                 </button>
@@ -201,7 +201,7 @@ export default function ResultCard({
               <button
                 type="button"
                 onClick={onAnalyzeAnother}
-                className="px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 active:scale-[0.98] text-slate-800 text-xs sm:text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-1"
+                className="px-4 py-2 rounded-[4px] border border-[#4a382d] bg-[#0f0c0b] hover:border-[#d98a55] active:scale-[0.98] text-[#f6e9df] text-xs sm:text-sm font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d98a55] focus-visible:ring-offset-2 focus-visible:ring-offset-[#171311]"
               >
                 Analyze Another Email
               </button>
@@ -210,17 +210,17 @@ export default function ResultCard({
         </div>
 
         {/* Rule vs ML Breakdown */}
-        <div className="grid sm:grid-cols-2 gap-4 mt-6 pt-5 border-t border-slate-100">
+        <div className="grid sm:grid-cols-2 gap-4 mt-6 pt-5 border-t border-[#4a382d]/70">
           <div>
             <div className="flex justify-between text-xs mb-1.5">
-              <span className="font-medium text-slate-700">Rule Engine Score (60% weight)</span>
-              <span className="font-mono font-semibold tabular-nums text-slate-900">
+              <span className="font-bold text-[#f6e9df]">Rule Engine Score (60% weight)</span>
+              <span className="font-mono font-bold tabular-nums text-[#f6e9df]">
                 {ruleScore} / 100
               </span>
             </div>
-            <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+            <div className="h-2 rounded-[4px] bg-[#0f0c0b] border border-[#4a382d]/60 overflow-hidden">
               <div
-                className={`h-full rounded-full transition-all duration-500 ${style.bar}`}
+                className={`h-full transition-all duration-500 ${style.bar}`}
                 style={{ width: `${ruleScore}%` }}
               />
             </div>
@@ -228,14 +228,14 @@ export default function ResultCard({
 
           <div>
             <div className="flex justify-between text-xs mb-1.5">
-              <span className="font-medium text-slate-700">ML Phishing Estimate (40% weight)</span>
-              <span className="font-mono font-semibold tabular-nums text-slate-900">
+              <span className="font-bold text-[#f6e9df]">ML Phishing Estimate (40% weight)</span>
+              <span className="font-mono font-bold tabular-nums text-[#f6e9df]">
                 {mlPercent}%
               </span>
             </div>
-            <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+            <div className="h-2 rounded-[4px] bg-[#0f0c0b] border border-[#4a382d]/60 overflow-hidden">
               <div
-                className="h-full rounded-full bg-slate-900 transition-all duration-500"
+                className="h-full bg-[#d98a55] transition-all duration-500"
                 style={{ width: `${mlPercent}%` }}
               />
             </div>
@@ -245,21 +245,21 @@ export default function ResultCard({
 
       <div className="grid lg:grid-cols-2 gap-5">
         {/* Grouped Findings & Top ML Words */}
-        <div className="bg-white rounded-xl border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] p-5 sm:p-6 space-y-4">
-          <h3 className="text-sm font-semibold text-slate-900">Why This Score Was Given</h3>
+        <div className="bg-[#171311] rounded-[4px] border border-[#4a382d] p-5 sm:p-6 space-y-4">
+          <h3 className="text-base font-bold text-[#f6e9df]">Why This Score Was Given</h3>
 
           {result.ml_top_words?.length > 0 && (
-            <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
-              <p className="text-xs font-medium text-slate-700 mb-2">
+            <div className="p-3.5 rounded-[4px] bg-[#0f0c0b] border border-[#4a382d]">
+              <p className="text-xs font-bold text-[#f6e9df] mb-2">
                 Top Words Pushing ML Toward Phishing
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {result.ml_top_words.map((item, idx) => (
                   <span
                     key={idx}
-                    className="px-2.5 py-1 rounded-md bg-red-50 border border-red-200 text-red-900 text-xs font-mono"
+                    className="px-2.5 py-1 rounded-[4px] bg-red-950/50 border border-red-500/50 text-red-200 text-xs font-mono"
                   >
-                    {item.word} <span className="text-red-700">(+{item.weight})</span>
+                    {item.word} <span className="text-red-300">(+{item.weight})</span>
                   </span>
                 ))}
               </div>
@@ -269,12 +269,12 @@ export default function ResultCard({
           <div className="space-y-3.5">
             {groupedFindings.map((group) => (
               <div key={group.key}>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#98877b] mb-1.5">
                   {group.title}
                 </p>
                 <ul className="space-y-1.5 text-[13px] leading-relaxed">
                   {group.items.map((item, idx) => (
-                    <li key={idx} className={`px-3 py-2 rounded-lg border ${group.tone}`}>
+                    <li key={idx} className={`px-3 py-2 rounded-[4px] border ${group.tone}`}>
                       {item}
                     </li>
                   ))}
@@ -286,37 +286,37 @@ export default function ResultCard({
 
         {/* Headers, URLs, Auth & Attachments */}
         <div className="space-y-5">
-          <div className="bg-white rounded-xl border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] p-5 sm:p-6 space-y-4">
+          <div className="bg-[#171311] rounded-[4px] border border-[#4a382d] p-5 sm:p-6 space-y-4">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900 mb-2">Extracted Email Headers</h3>
-              <dl className="text-xs font-mono bg-slate-50 p-3.5 rounded-lg border border-slate-200 space-y-2.5 break-all">
+              <h3 className="text-base font-bold text-[#f6e9df] mb-2">Extracted Email Headers</h3>
+              <dl className="text-xs font-mono bg-[#0f0c0b] p-3.5 rounded-[4px] border border-[#4a382d] space-y-2.5 break-all">
                 <div>
-                  <dt className="text-slate-500 font-sans font-medium text-[11px] uppercase tracking-wide">
+                  <dt className="text-[#98877b] font-sans font-bold text-[11px] uppercase tracking-wide">
                     From
                   </dt>
-                  <dd className="text-slate-900 mt-0.5">{result.headers?.from || "—"}</dd>
+                  <dd className="text-[#f6e9df] mt-0.5">{result.headers?.from || "—"}</dd>
                 </div>
                 <div>
-                  <dt className="text-slate-500 font-sans font-medium text-[11px] uppercase tracking-wide">
+                  <dt className="text-[#98877b] font-sans font-bold text-[11px] uppercase tracking-wide">
                     Reply-To
                   </dt>
-                  <dd className="text-slate-900 mt-0.5">{result.headers?.reply_to || "—"}</dd>
+                  <dd className="text-[#f6e9df] mt-0.5">{result.headers?.reply_to || "—"}</dd>
                 </div>
                 <div>
-                  <dt className="text-slate-500 font-sans font-medium text-[11px] uppercase tracking-wide">
+                  <dt className="text-[#98877b] font-sans font-bold text-[11px] uppercase tracking-wide">
                     Return-Path
                   </dt>
-                  <dd className="text-slate-900 mt-0.5">{result.headers?.return_path || "—"}</dd>
+                  <dd className="text-[#f6e9df] mt-0.5">{result.headers?.return_path || "—"}</dd>
                 </div>
               </dl>
             </div>
 
             <div>
-              <h3 className="text-sm font-semibold text-slate-900 mb-2">
+              <h3 className="text-base font-bold text-[#f6e9df] mb-2">
                 Extracted URLs ({result.urls_found?.length || 0})
               </h3>
               {!result.urls_found || result.urls_found.length === 0 ? (
-                <p className="text-sm text-slate-500">No links found in this message.</p>
+                <p className="text-sm text-[#98877b]">No links found in this message.</p>
               ) : (
                 <ul className="space-y-1.5 text-xs font-mono">
                   {result.urls_found.map((url, idx) => {
@@ -324,14 +324,14 @@ export default function ResultCard({
                     return (
                       <li
                         key={idx}
-                        className={`p-2.5 rounded-lg border break-all ${
+                        className={`p-2.5 rounded-[4px] border break-all ${
                           flagged
-                            ? "bg-red-50 border-red-200 text-red-950"
-                            : "bg-slate-50 border-slate-200 text-slate-800"
+                            ? "bg-red-950/45 border-red-500/60 text-red-100"
+                            : "bg-[#0f0c0b] border-[#4a382d] text-[#f6e9df]"
                         }`}
                       >
                         {flagged && (
-                          <span className="inline-block mr-2 px-1.5 py-0.5 rounded bg-red-600 text-white font-sans text-[10px] font-semibold uppercase tracking-wide">
+                          <span className="inline-block mr-2 px-1.5 py-0.5 rounded-[4px] bg-red-600 text-white font-sans text-[10px] font-bold uppercase tracking-wide">
                             Flagged
                           </span>
                         )}
@@ -344,12 +344,12 @@ export default function ResultCard({
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] p-5 sm:p-6 space-y-4">
+          <div className="bg-[#171311] rounded-[4px] border border-[#4a382d] p-5 sm:p-6 space-y-4">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">
+              <h3 className="text-base font-bold text-[#f6e9df]">
                 Authentication Headers &amp; Attachments
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[#98877b] mt-0.5">
                 SPF, DKIM, and DMARC values are read from email headers, not verified.
               </p>
             </div>
@@ -360,12 +360,12 @@ export default function ResultCard({
                 return (
                   <div
                     key={proto}
-                    className="p-3 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-between"
+                    className="p-3 rounded-[4px] border border-[#4a382d] bg-[#0f0c0b] flex items-center justify-between"
                   >
-                    <span className="font-semibold uppercase text-slate-700">{proto}</span>
+                    <span className="font-bold uppercase text-[#f6e9df]">{proto}</span>
                     <span
-                      className={`px-2 py-0.5 rounded-md border font-medium ${
-                        AUTH_BADGE_COLORS[status] || "bg-slate-100 text-slate-700 border-slate-200"
+                      className={`px-2 py-0.5 rounded-[4px] border font-bold ${
+                        AUTH_BADGE_COLORS[status] || "bg-[#0f0c0b] text-[#98877b] border-[#4a382d]"
                       }`}
                     >
                       {status.replace("_", " ")}
@@ -376,11 +376,11 @@ export default function ResultCard({
             </div>
 
             <div>
-              <p className="text-xs font-medium text-slate-700 mb-1.5">
+              <p className="text-xs font-bold text-[#f6e9df] mb-1.5">
                 Attachments Detected ({result.attachments_found?.length || 0})
               </p>
               {!result.attachments_found || result.attachments_found.length === 0 ? (
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-[#98877b]">
                   No attachments detected in this message.
                 </p>
               ) : (
@@ -391,10 +391,10 @@ export default function ResultCard({
                     return (
                       <span
                         key={idx}
-                        className={`px-2.5 py-1 rounded-md border ${
+                        className={`px-2.5 py-1 rounded-[4px] border ${
                           flagged
-                            ? "bg-red-50 text-red-900 border-red-200 font-semibold"
-                            : "bg-slate-50 text-slate-700 border-slate-200"
+                            ? "bg-red-950/50 text-red-200 border-red-500/60 font-bold"
+                            : "bg-[#0f0c0b] text-[#f6e9df] border-[#4a382d]"
                         }`}
                       >
                         {name}
